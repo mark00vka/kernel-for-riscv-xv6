@@ -1,6 +1,8 @@
 #include "../h/riscv.h"
 #include "../h/syscall_c.h"
 #include "../h/MemoryAllocator.h"
+#include "../h/Thread.h"
+#include "../h/Scheduler.h"
 
 void Riscv::popSppSpie() {
     __asm__ volatile("csrw sepc, ra");
@@ -40,12 +42,27 @@ void Riscv::handleSupervisorTrap() {
                 break;
             }
             case THREAD_CREATE: {
+                uint64 handle = r_user_reg(A1);
+                uint64 start_routine = r_user_reg(A2);
+                uint64 arg = r_user_reg(A3);
+                uint64 stack_space = r_user_reg(A4);
+
+                if ((thread_t*)handle == nullptr || (thread_body_t)start_routine == nullptr || (void*)stack_space == nullptr) {
+                    w_user_reg(A0, -1);
+                } else {
+                    thread_t thread = new Thread((thread_body_t)start_routine, (void*)arg, (void*)stack_space);
+                    *(thread_t*)handle = thread;
+                    w_user_reg(A0, 0);
+                }
                 break;
             }
             case THREAD_EXIT: {
+                int ret = Thread::exit();
+                w_user_reg(A0, ret);
                 break;
             }
             case THREAD_DISPATCH: {
+                Thread::dispatch();
                 break;
             }
             case SEM_OPEN: {
@@ -61,6 +78,10 @@ void Riscv::handleSupervisorTrap() {
                 break;
             }
             case TIME_SLEEP: {
+                uint64 period = r_user_reg(A1);
+                Scheduler::getInstance().putSleeping(Thread::running, period);
+                Thread::dispatch();
+                w_user_reg(A0, 0);
                 break;
             }
             case GETC: {
@@ -73,6 +94,12 @@ void Riscv::handleSupervisorTrap() {
     }
     else if (scause == TIMER_INTERRUPT) {
         mc_sip(SIP_SSIE);
+        Thread::time++;
+        Scheduler::getInstance().updateSleeping();
+        if (Thread::time >= DEFAULT_TIME_SLICE) {
+            Thread::time = 0;
+            Thread::dispatch();
+        }
     }
     else if (scause == CONSOLE_INTERRUPT) {
         int irq = plic_claim();
