@@ -12,38 +12,26 @@ LIBS = \
   ${DIR_LIBS}/mem.lib \
   ${DIR_LIBS}/console.lib
 
-# riscv64-unknown-elf- or riscv64-linux-gnu-
-# perhaps in /opt/riscv/bin
-TOOLPREFIX = /home/markovka/Desktop/os1_proj/riscv/gcc/usr/bin/riscv64-linux-gnu-
-
-# Try to infer the correct TOOLPREFIX if not set
-ifndef TOOLPREFIX
-TOOLPREFIX := $(shell if riscv64-unknown-elf-objdump -i 2>&1 | grep 'elf64-big' >/dev/null 2>&1; \
-	then echo 'riscv64-unknown-elf-'; \
-	elif riscv64-linux-gnu-objdump -i 2>&1 | grep 'elf64-big' >/dev/null 2>&1; \
-	then echo 'riscv64-linux-gnu-'; \
-	elif riscv64-unknown-linux-gnu-objdump -i 2>&1 | grep 'elf64-big' >/dev/null 2>&1; \
-	then echo 'riscv64-unknown-linux-gnu-'; \
-	else echo "***" 1>&2; \
-	echo "*** Error: Couldn't find a riscv64 version of GCC/binutils." 1>&2; \
-	echo "*** To turn off this error, run 'gmake TOOLPREFIX= ...'." 1>&2; \
-	echo "***" 1>&2; exit 1; fi)
-endif
+# New gcc 15.2.0 from /opt/riscv for compilation (has cc1plus)
+# Old ld 2.32 from riscv/ for linking (compatible with provided .lib files)
+# -misa-spec=2.2 makes new compiler emit old-format ISA tags for old ld
+TOOLPREFIX = /opt/riscv/bin/riscv64-unknown-linux-gnu-
+OLD_LD     = /home/markovka/Desktop/os1_proj/riscv/binutils/usr/bin/riscv64-linux-gnu-ld
 
 QEMU = qemu-system-riscv64
 
 AS      = ${TOOLPREFIX}as
 CC      = ${TOOLPREFIX}gcc
 CXX     = ${TOOLPREFIX}g++
-LD      = ${TOOLPREFIX}ld
+LD      = ${OLD_LD}
 OBJCOPY = ${TOOLPREFIX}objcopy
 OBJDUMP = ${TOOLPREFIX}objdump
 
-ASFLAGS = -ggdb -march=rv64ima -mabi=lp64
+ASFLAGS = -ggdb -march=rv64ima -mabi=lp64 -misa-spec=2.2
 
 CFLAGS  = -Wall -Werror -Og -ggdb
 CFLAGS += -nostdlib
-CFLAGS += -march=rv64ima -mabi=lp64 -mcmodel=medany -mno-relax
+CFLAGS += -march=rv64ima -mabi=lp64 -misa-spec=2.2 -mcmodel=medany -mno-relax
 CFLAGS += -fno-omit-frame-pointer -ffreestanding -fno-common
 CFLAGS += $(shell ${CC} -fno-stack-protector -E -x c /dev/null >/dev/null 2>&1 && echo -fno-stack-protector)
 CFLAGS += ${DEBUG_FLAG}
@@ -60,7 +48,7 @@ endif
 
 CXXFLAGS  = -Wall -Werror -Og -ggdb
 CXXFLAGS += -nostdlib -std=c++11
-CXXFLAGS += -march=rv64ima -mabi=lp64 -mcmodel=medany -mno-relax
+CXXFLAGS += -march=rv64ima -mabi=lp64 -misa-spec=2.2 -mcmodel=medany -mno-relax
 CXXFLAGS += -fno-omit-frame-pointer -ffreestanding -fno-common
 CXXFLAGS += -fno-rtti -fno-threadsafe-statics
 #CXXFLAGS += -I./${DIR_LIBS} -I./${DIR_INC}
@@ -95,14 +83,17 @@ ${KERNEL_IMG}: ${LIBS} ${OBJECTS} ${LDSCRIPT} | ${DIR_BUILD}
 ${DIR_BUILD}/%.o: %.cpp Makefile | ${DIR_BUILD}
 	@mkdir -p $(dir ${@})
 	${CXX} -c ${CXXFLAGS} -Wa,-a,-ad,-alms=${DIR_BUILD}/${<:.cpp=.lst} -o ${@} ${<}
+	${OBJCOPY} --remove-section=.riscv.attributes ${@}
 
 ${DIR_BUILD}/%.o: %.c Makefile | ${DIR_BUILD}
 	@mkdir -p $(dir ${@})
 	${CC} -c ${CFLAGS} -Wa,-a,-ad,-alms=${DIR_BUILD}/${<:.c=.lst} -o ${@} ${<}
+	${OBJCOPY} --remove-section=.riscv.attributes ${@}
 
 ${DIR_BUILD}/%.o: %.s Makefile | ${DIR_BUILD}
 	@mkdir -p $(dir ${@})
 	${AS} -c ${ASFLAGS} -o ${@} ${<}
+	${OBJCOPY} --remove-section=.riscv.attributes ${@}
 
 ${DIR_BUILD}:
 	mkdir ${@}
