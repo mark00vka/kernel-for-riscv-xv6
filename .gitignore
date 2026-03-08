@@ -1,2 +1,7 @@
 
 /riscv
+*.o
+*.d
+*.lst
+/.idea
+*.asm
