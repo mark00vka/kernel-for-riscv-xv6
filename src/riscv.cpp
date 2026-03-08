@@ -5,5 +5,6 @@ void Riscv::handleSupervisorTrap() {
 }
 
 void Riscv::popSppSpie() {
-    // TODO: implement
+    __asm__ volatile ("csrw sepc, ra");
+    __asm__ volatile ("sret");
 }
