@@ -29,8 +29,8 @@ int mem_free(void* ptr);
 size_t mem_get_free_space();
 size_t mem_get_largest_free_block();
 
-class _thread;
-typedef _thread* thread_t;
+class Thread;
+typedef Thread* thread_t;
 typedef void (*thread_body_t)(void*);
 
 int thread_create(thread_t* handle, thread_body_t start_routine, void* arg);
