@@ -27,7 +27,7 @@ LD      = ${OLD_LD}
 OBJCOPY = ${TOOLPREFIX}objcopy
 OBJDUMP = ${TOOLPREFIX}objdump
 
-ASFLAGS = -ggdb -march=rv64ima -mabi=lp64 -misa-spec=2.2
+ASFLAGS = -g -march=rv64ima -mabi=lp64 -misa-spec=2.2
 
 CFLAGS  = -Wall -Werror -Og -ggdb
 CFLAGS += -nostdlib
