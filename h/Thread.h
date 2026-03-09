@@ -17,6 +17,7 @@ public:
 
     bool finished = false;
     bool waiting = false;
+    bool interrupted = false;
 
     static thread_t createMain();
 

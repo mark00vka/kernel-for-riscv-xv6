@@ -3,6 +3,7 @@
 #include "../h/MemoryAllocator.h"
 #include "../h/Thread.h"
 #include "../h/Scheduler.h"
+#include "../h/Semaphore.h"
 
 void Riscv::popSppSpie() {
     __asm__ volatile("csrw sepc, ra");
@@ -66,15 +67,46 @@ void Riscv::handleSupervisorTrap() {
                 break;
             }
             case SEM_OPEN: {
+                uint64 handle = r_user_reg(A1);
+                uint64 init = r_user_reg(A2);
+
+                if ((semaphore_t*)handle == nullptr) {
+                    w_user_reg(A0, -1);
+                } else {
+                    semaphore_t sem = new Semaphore((unsigned)init);
+                    *(semaphore_t*)handle = sem;
+                    w_user_reg(A0, 0);
+                }
                 break;
             }
             case SEM_CLOSE: {
+                uint64 handle = r_user_reg(A1);
+                if ((semaphore_t)handle == nullptr) {
+                    w_user_reg(A0, -1);
+                } else {
+                    delete (semaphore_t)handle;
+                    w_user_reg(A0, 0);
+                }
                 break;
             }
             case SEM_WAIT: {
+                uint64 handle = r_user_reg(A1);
+                if ((semaphore_t)handle == nullptr) {
+                    w_user_reg(A0, -1);
+                } else {
+                    int ret = ((semaphore_t)handle)->wait();
+                    w_user_reg(A0, ret);
+                }
                 break;
             }
             case SEM_SIGNAL: {
+                uint64 handle = r_user_reg(A1);
+                if ((semaphore_t)handle == nullptr) {
+                    w_user_reg(A0, -1);
+                } else {
+                    int ret = ((semaphore_t)handle)->signal();
+                    w_user_reg(A0, ret);
+                }
                 break;
             }
             case TIME_SLEEP: {

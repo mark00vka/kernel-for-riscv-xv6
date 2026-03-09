@@ -65,8 +65,10 @@ void Scheduler::updateSleeping() {
 
     // put every sleepingThread into ready queue when sleepTime <= 0
     while (sleepingHead && sleepingHead->sleepTime <= 0) {
+        QueueNode* node = sleepingHead;
         sleepingHead = sleepingHead->next;
-        sleepingHead->thread->waiting = false;
-        putReady(sleepingHead);
+        node->thread->waiting = false;
+        Scheduler::putReady(node->thread);
+        delete node;
     }
 }

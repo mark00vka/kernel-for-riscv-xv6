@@ -37,13 +37,13 @@ int thread_create(thread_t* handle, thread_body_t start_routine, void* arg);
 int thread_exit();
 void thread_dispatch();
 
-class _sem;
-typedef _sem* sem_t;
+class Semaphore;
+typedef Semaphore* semaphore_t;
 
-int sem_open(sem_t* handle, unsigned init);
-int sem_close(sem_t handle);
-int sem_wait(sem_t id);
-int sem_signal(sem_t id);
+int sem_open(semaphore_t* handle, unsigned init);
+int sem_close(semaphore_t handle);
+int sem_wait(semaphore_t id);
+int sem_signal(semaphore_t id);
 
 typedef unsigned long time_t;
 int time_sleep(time_t period);
