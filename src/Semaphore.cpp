@@ -5,9 +5,9 @@
 #include "../h/Semaphore.h"
 #include "../h/Scheduler.h"
 
-Semaphore::Semaphore(unsigned init)  : value(init) {}
+_semaphore::_semaphore(unsigned init)  : value(init) {}
 
-Semaphore::~Semaphore() {
+_semaphore::~_semaphore() {
     while (blockedHead) {
         thread_t thread = blockedHead->thread;
         thread->interrupted = true;
@@ -20,9 +20,9 @@ Semaphore::~Semaphore() {
     }
 }
 
-int Semaphore::wait() {
+int _semaphore::wait() {
     if (--value < 0) {
-        thread_t thread = Thread::running;
+        thread_t thread = _thread::running;
         thread->waiting = true;
 
         BlockedThread *blockedThread = new BlockedThread(thread);
@@ -36,11 +36,11 @@ int Semaphore::wait() {
         thread->dispatch();
     }
 
-    if (Thread::running->interrupted) return -1;
+    if (_thread::running->interrupted) return -1;
     return 0;
 }
 
-int Semaphore::signal() {
+int _semaphore::signal() {
     if (value++ < 0) {
         thread_t thread = blockedHead->thread;
         thread->waiting = false;

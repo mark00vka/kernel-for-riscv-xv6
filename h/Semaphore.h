@@ -6,10 +6,10 @@
 #define _SEMAPHORE_H
 #include "Thread.h"
 
-class Semaphore {
+class _semaphore {
 public:
-    Semaphore(unsigned init = 1);
-    ~Semaphore();
+    _semaphore(unsigned init = 1);
+    ~_semaphore();
 
     int wait();
     int signal();
@@ -17,9 +17,9 @@ public:
 private:
     int value;
     struct BlockedThread {
-        Thread* thread;
+        _thread* thread;
         BlockedThread* next;
-        BlockedThread(Thread* t) : thread(t), next(nullptr) {}
+        BlockedThread(_thread* t) : thread(t), next(nullptr) {}
     };
     BlockedThread *blockedHead = nullptr, *blockedTail = nullptr;
 };

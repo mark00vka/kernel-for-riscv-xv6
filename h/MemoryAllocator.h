@@ -16,6 +16,9 @@ public:
 
 private:
     MemoryAllocator();
+    MemoryAllocator(const MemoryAllocator&) = delete;
+    MemoryAllocator& operator=(const MemoryAllocator&) = delete;
+
     static bool initialized;
 
     struct Block {

@@ -15,6 +15,8 @@ public:
 
 private:
     Scheduler();
+    Scheduler(Scheduler&) = delete;
+    Scheduler& operator=(Scheduler&) = delete;
 
     struct QueueNode {
         thread_t thread;

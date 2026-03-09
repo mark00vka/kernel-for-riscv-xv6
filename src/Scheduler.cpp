@@ -1,5 +1,5 @@
 #include "../h/Scheduler.h"
-#include "../h/Thread.h"
+#include "../h/_thread.h"
 
 Scheduler& Scheduler::getInstance() {
     static Scheduler instance;

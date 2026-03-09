@@ -67,7 +67,7 @@ void thread_dispatch() {
     __asm__ volatile("ecall");
 }
 
-int sem_open(semaphore_t* handle, unsigned init) {
+int sem_open(sem_t* handle, unsigned init) {
     __asm__ volatile("mv a2, %0" : : "r"(init));
     __asm__ volatile("mv a1, %0" : : "r"(handle));
     __asm__ volatile("mv a0, %0" : : "r"(SEM_OPEN));
@@ -78,7 +78,7 @@ int sem_open(semaphore_t* handle, unsigned init) {
     return (int)ret;
 }
 
-int sem_close(semaphore_t handle) {
+int sem_close(sem_t handle) {
     __asm__ volatile("mv a1, %0" : : "r"(handle));
     __asm__ volatile("mv a0, %0" : : "r"(SEM_CLOSE));
     __asm__ volatile("ecall");
@@ -88,7 +88,7 @@ int sem_close(semaphore_t handle) {
     return (int)ret;
 }
 
-int sem_wait(semaphore_t id) {
+int sem_wait(sem_t id) {
     __asm__ volatile("mv a1, %0" : : "r"(id));
     __asm__ volatile("mv a0, %0" : : "r"(SEM_WAIT));
     __asm__ volatile("ecall");
@@ -98,7 +98,7 @@ int sem_wait(semaphore_t id) {
     return (int)ret;
 }
 
-int sem_signal(semaphore_t id) {
+int sem_signal(sem_t id) {
     __asm__ volatile("mv a1, %0" : : "r"(id));
     __asm__ volatile("mv a0, %0" : : "r"(SEM_SIGNAL));
     __asm__ volatile("ecall");

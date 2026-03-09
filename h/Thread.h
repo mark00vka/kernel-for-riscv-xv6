@@ -6,14 +6,14 @@
 
 class Scheduler;
 
-class Thread {
+class _thread {
 public:
     static thread_t running;
     static time_t time;
 
-    Thread(thread_body_t start_routine, void* arg, void* stack_space);
-    Thread(); // for main thread
-    ~Thread();
+    _thread(thread_body_t start_routine, void* arg, void* stack_space);
+    _thread(); // for main thread
+    ~_thread();
 
     bool finished = false;
     bool waiting = false;

@@ -8,7 +8,7 @@ void printStr(const char* s) {
     while (*s) __putc(*s++);
 }
 
-semaphore_t sem;
+sem_t sem;
 
 void threadA(void* arg) {
     for (int i = 0; i < 5; i++) {

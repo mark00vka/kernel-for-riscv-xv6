@@ -9,7 +9,7 @@ void main() {
     Riscv::w_stvec((uint64)&Riscv::supervisorTrap);
 
     // create main thread (uses current kernel stack)
-    Thread::createMain();
+    _thread::createMain();
 
     // enable interrupts
     Riscv::ms_sstatus(Riscv::SSTATUS_SIE);

@@ -29,21 +29,21 @@ int mem_free(void* ptr);
 size_t mem_get_free_space();
 size_t mem_get_largest_free_block();
 
-class Thread;
-typedef Thread* thread_t;
+class _thread;
+typedef _thread* thread_t;
 typedef void (*thread_body_t)(void*);
 
 int thread_create(thread_t* handle, thread_body_t start_routine, void* arg);
 int thread_exit();
 void thread_dispatch();
 
-class Semaphore;
-typedef Semaphore* semaphore_t;
+class _semaphore;
+typedef _semaphore* sem_t;
 
-int sem_open(semaphore_t* handle, unsigned init);
-int sem_close(semaphore_t handle);
-int sem_wait(semaphore_t id);
-int sem_signal(semaphore_t id);
+int sem_open(sem_t* handle, unsigned init);
+int sem_close(sem_t handle);
+int sem_wait(sem_t id);
+int sem_signal(sem_t id);
 
 typedef unsigned long time_t;
 int time_sleep(time_t period);
