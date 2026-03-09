@@ -8,8 +8,13 @@ Scheduler& Scheduler::getInstance() {
 
 Scheduler::Scheduler() {}
 
+
 void Scheduler::putReady(thread_t thread) {
-    QueueNode* node = new QueueNode(thread, nullptr);
+    QueueNode* node = new QueueNode(thread);
+    putReady(node);
+}
+
+void Scheduler::putReady(QueueNode *node) {
     if (readyTail) {
         readyTail->next = node;
         readyTail = node;
@@ -33,11 +38,11 @@ thread_t Scheduler::getReady() {
 void Scheduler::putSleeping(thread_t thread, time_t time) {
     thread->waiting = true;
 
-    // delta-encoded sorted insert
     QueueNode* node = new QueueNode(thread, time, nullptr);
     QueueNode* prev = nullptr;
     QueueNode* curr = sleepingHead;
 
+    // insert into the queue ordered by sleepTime ascending
     while (curr && curr->sleepTime <= node->sleepTime) {
         node->sleepTime -= curr->sleepTime;
         prev = curr;
@@ -58,13 +63,10 @@ void Scheduler::updateSleeping() {
         sleepingHead->sleepTime--;
     }
 
-    while (sleepingHead && sleepingHead->sleepTime == 0) {
-        QueueNode* node = sleepingHead;
+    // put every sleepingThread into ready queue when sleepTime <= 0
+    while (sleepingHead && sleepingHead->sleepTime <= 0) {
         sleepingHead = sleepingHead->next;
-        thread_t thread = node->thread;
-        delete node;
-
-        thread->waiting = false;
-        putReady(thread);
+        sleepingHead->thread->waiting = false;
+        putReady(sleepingHead);
     }
 }

@@ -21,6 +21,7 @@ private:
         time_t sleepTime;
         QueueNode* next;
 
+        QueueNode(thread_t thread) : thread(thread), sleepTime(0), next(nullptr) {}
         QueueNode(thread_t thread, QueueNode* next) : thread(thread), sleepTime(0), next(next) {}
         QueueNode(thread_t thread, time_t sleepTime, QueueNode* next) : thread(thread), sleepTime(sleepTime), next(next) {}
     };
@@ -28,6 +29,8 @@ private:
     QueueNode* readyHead = nullptr;
     QueueNode* readyTail = nullptr;
     QueueNode* sleepingHead = nullptr;
+
+    void putReady(QueueNode* node);
 };
 
 #endif
