@@ -4,7 +4,7 @@
 
 #include "../h/Buffer.h"
 
-Buffer::Buffer(int capacity) : capacity(capacity) {
+_buffer::_buffer(int capacity) : capacity(capacity) {
     buffer = new char[capacity];
     head = tail = 0;
     spaceAvailable = new _semaphore(capacity);
@@ -13,13 +13,13 @@ Buffer::Buffer(int capacity) : capacity(capacity) {
     mutexTail = new _semaphore(1);
 }
 
-Buffer::~Buffer() {
+_buffer::~_buffer() {
     delete[] buffer;
     delete spaceAvailable, delete itemAvailable, delete mutexHead, delete mutexTail;
     spaceAvailable = itemAvailable = mutexHead = mutexTail = nullptr;
 }
 
-int Buffer::size() {
+int _buffer::size() {
     int n;
     mutexHead->wait();
     mutexTail->wait();
@@ -33,7 +33,7 @@ int Buffer::size() {
     return n;
 }
 
-void Buffer::put(char c) {
+void _buffer::put(char c) {
     spaceAvailable->wait();
 
     mutexTail->wait();
@@ -44,7 +44,7 @@ void Buffer::put(char c) {
     itemAvailable->signal();
 }
 
-char Buffer::get() {
+char _buffer::get() {
     itemAvailable->wait();
 
     mutexHead->wait();

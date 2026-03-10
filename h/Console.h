@@ -18,8 +18,8 @@ private:
     _console(_console&) = delete;
     _console& operator=(_console&) = delete;
 
-    static Buffer* inputBuffer;
-    static Buffer* outputBuffer;
+    static _buffer* inputBuffer;
+    static _buffer* outputBuffer;
 };
 
 

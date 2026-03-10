@@ -7,3 +7,4 @@
 *.asm
 kernel
 plan.md
+/test

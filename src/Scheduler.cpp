@@ -1,5 +1,5 @@
 #include "../h/Scheduler.h"
-#include "../h/_thread.h"
+#include "../h/Thread.h"
 
 Scheduler& Scheduler::getInstance() {
     static Scheduler instance;
@@ -68,7 +68,6 @@ void Scheduler::updateSleeping() {
         QueueNode* node = sleepingHead;
         sleepingHead = sleepingHead->next;
         node->thread->waiting = false;
-        Scheduler::putReady(node->thread);
-        delete node;
+        putReady(node);
     }
 }

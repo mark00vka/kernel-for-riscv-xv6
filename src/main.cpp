@@ -1,21 +1,37 @@
-#include "../lib/hw.h"
 #include "../h/riscv.h"
+#include "../h/syscall_cpp.h"
 #include "../h/Thread.h"
+#include "../h/Console.h"
 
 extern void userMain();
 
-void main() {
-    // set trap handler
-    Riscv::w_stvec((uint64)&Riscv::supervisorTrap);
+void idle(void*) {
+    while(1) {
+        Thread::dispatch();
+    }
+}
 
-    // create main thread (uses current kernel stack)
-    _thread::createMain();
-
-    // enable interrupts
-    Riscv::ms_sstatus(Riscv::SSTATUS_SIE);
-
+void userMainWrapper(void* arg) {
+    Semaphore* sem = (Semaphore*) arg;
     userMain();
+    sem->signal();
+}
 
-    // disable interrupts before exiting
-    Riscv::mc_sstatus(Riscv::SSTATUS_SIE);
+int main() {
+    Riscv::w_stvec((uint64) Riscv::supervisorTrap);
+
+    thread_t mainThread = _thread::createMain();
+    _thread::running = mainThread;
+
+    Thread* idleThread = new Thread(idle, nullptr);
+    idleThread->start();
+
+    Semaphore* userSem = new Semaphore(0);
+    Thread* userThread = new Thread(userMainWrapper, userSem);
+    userThread->start();
+
+    userSem->wait();
+    delete userSem;
+
+    return 0;
 }

@@ -3,10 +3,10 @@
 #include "Semaphore.h"
 
 
-class Buffer {
+class _buffer {
 public:
-    Buffer(int capacity = 1024);
-    ~Buffer();
+    _buffer(int capacity = 1024);
+    ~_buffer();
 
     int getCapacity() { return capacity; }
     int size();

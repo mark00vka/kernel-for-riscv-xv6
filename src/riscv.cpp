@@ -4,6 +4,7 @@
 #include "../h/Thread.h"
 #include "../h/Scheduler.h"
 #include "../h/Semaphore.h"
+#include "../h/Console.h"
 
 void Riscv::popSppSpie() {
     __asm__ volatile("csrw sepc, ra");
@@ -14,6 +15,8 @@ void Riscv::handleSupervisorTrap() {
     volatile uint64 scause = r_scause();
     volatile uint64 sepc = r_sepc();
     volatile uint64 sstatus = r_sstatus();
+
+
 
     if (scause == USER_ECALL || scause == SYSTEM_ECALL) {
         uint64 code = r_user_reg(A0);
@@ -51,97 +54,101 @@ void Riscv::handleSupervisorTrap() {
                 if ((thread_t*)handle == nullptr || (thread_body_t)start_routine == nullptr || (void*)stack_space == nullptr) {
                     w_user_reg(A0, -1);
                 } else {
-                    thread_t thread = new Thread((thread_body_t)start_routine, (void*)arg, (void*)stack_space);
+                    thread_t thread = new _thread((thread_body_t)start_routine, (void*)arg, (void*)stack_space);
                     *(thread_t*)handle = thread;
                     w_user_reg(A0, 0);
                 }
                 break;
             }
             case THREAD_EXIT: {
-                int ret = Thread::exit();
+                int ret = _thread::exit();
                 w_user_reg(A0, ret);
                 break;
             }
             case THREAD_DISPATCH: {
-                Thread::dispatch();
+                _thread::dispatch();
                 break;
             }
             case SEM_OPEN: {
                 uint64 handle = r_user_reg(A1);
                 uint64 init = r_user_reg(A2);
 
-                if ((semaphore_t*)handle == nullptr) {
+                if ((sem_t*)handle == nullptr) {
                     w_user_reg(A0, -1);
                 } else {
-                    semaphore_t sem = new Semaphore((unsigned)init);
-                    *(semaphore_t*)handle = sem;
+                    sem_t sem = new _semaphore((unsigned)init);
+                    *(sem_t*)handle = sem;
                     w_user_reg(A0, 0);
                 }
                 break;
             }
             case SEM_CLOSE: {
                 uint64 handle = r_user_reg(A1);
-                if ((semaphore_t)handle == nullptr) {
+                if ((sem_t)handle == nullptr) {
                     w_user_reg(A0, -1);
                 } else {
-                    delete (semaphore_t)handle;
+                    delete (sem_t)handle;
                     w_user_reg(A0, 0);
                 }
                 break;
             }
             case SEM_WAIT: {
                 uint64 handle = r_user_reg(A1);
-                if ((semaphore_t)handle == nullptr) {
+                if ((sem_t)handle == nullptr) {
                     w_user_reg(A0, -1);
                 } else {
-                    int ret = ((semaphore_t)handle)->wait();
+                    int ret = ((sem_t)handle)->wait();
                     w_user_reg(A0, ret);
                 }
                 break;
             }
             case SEM_SIGNAL: {
                 uint64 handle = r_user_reg(A1);
-                if ((semaphore_t)handle == nullptr) {
+                if ((sem_t)handle == nullptr) {
                     w_user_reg(A0, -1);
                 } else {
-                    int ret = ((semaphore_t)handle)->signal();
+                    int ret = ((sem_t)handle)->signal();
                     w_user_reg(A0, ret);
                 }
                 break;
             }
             case TIME_SLEEP: {
                 uint64 period = r_user_reg(A1);
-                Scheduler::getInstance().putSleeping(Thread::running, period);
-                Thread::dispatch();
+                Scheduler::getInstance().putSleeping(_thread::running, period);
+                _thread::dispatch();
                 w_user_reg(A0, 0);
                 break;
             }
             case GETC: {
+                char c = _console::getInstance().getc();
+                w_user_reg(A0, c);
                 break;
             }
             case PUTC: {
+                char c = r_user_reg(A1);
+                _console::getInstance().putc(c);
                 break;
             }
         }
     }
     else if (scause == TIMER_INTERRUPT) {
         mc_sip(SIP_SSIE);
-        Thread::time++;
+        _thread::time++;
         Scheduler::getInstance().updateSleeping();
-        if (Thread::time >= DEFAULT_TIME_SLICE) {
-            Thread::time = 0;
-            Thread::dispatch();
+        if (_thread::time >= DEFAULT_TIME_SLICE) {
+            _thread::time = 0;
+            _thread::dispatch();
         }
     }
     else if (scause == CONSOLE_INTERRUPT) {
         int irq = plic_claim();
         if (irq == (int)CONSOLE_IRQ) {
-            // Console::getInstance().handler();
+            _console::getInstance().handler();
             plic_complete(irq);
         }
     }
     else {
-        // unknown trap — force shutdown via QEMU's FINISHER device
+        // unknown trap
         uint32 val = 0x5555;
         uint64 addr = 0x100000;
         __asm__ volatile("sw %[val], 0(%[addr])" : : [val] "r"(val), [addr] "r"(addr));
