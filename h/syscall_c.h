@@ -18,6 +18,11 @@ enum syscall_codes {
     SEM_WAIT = 0x23,
     SEM_SIGNAL = 0x24,
 
+    BAR_CREATE = 0x51,
+    BAR_OPEN = 0x52,
+    BAR_CLOSE = 0x53,
+    BAR_PASS = 0x54,
+
     TIME_SLEEP = 0x31,
 
     GETC = 0x41,
@@ -44,6 +49,14 @@ int sem_open(sem_t* handle, unsigned init);
 int sem_close(sem_t handle);
 int sem_wait(sem_t id);
 int sem_signal(sem_t id);
+
+class _barrier;
+typedef _barrier* barrier_t;
+
+int barrier_create(barrier_t* handle, unsigned init);
+int bar_open(barrier_t* handle);
+int bar_close(barrier_t* handle);
+int bar_pass(barrier_t* handle);
 
 typedef unsigned long time_t;
 int time_sleep(time_t period);

@@ -60,4 +60,12 @@ public:
     static void putc (char);
 };
 
+class Barrier {
+public:
+    Barrier (int open=1);
+    void open();
+    void close();
+    void pass();
+};
+
 #endif

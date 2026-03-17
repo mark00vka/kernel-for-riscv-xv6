@@ -87,3 +87,16 @@ char Console::getc() {
 void Console::putc(char c) {
     ::putc(c);
 }
+
+Barrier::Barrier(int open) {
+    bar_init()
+}
+
+void Barrier::open() {
+}
+
+void Barrier::close() {
+}
+
+void Barrier::pass() {
+}

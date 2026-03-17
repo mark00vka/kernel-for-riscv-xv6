@@ -108,6 +108,18 @@ int sem_signal(sem_t id) {
     return (int)ret;
 }
 
+int barrier_create(barrier_t*handle, unsigned init) {
+}
+
+int bar_open(barrier_t*handle) {
+}
+
+int bar_close(barrier_t*handle) {
+}
+
+int bar_pass(barrier_t*handle) {
+}
+
 int time_sleep(time_t period) {
     __asm__ volatile("mv a1, %0" : : "r"(period));
     __asm__ volatile("mv a0, %0" : : "r"(TIME_SLEEP));
