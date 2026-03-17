@@ -69,6 +69,18 @@ void Riscv::handleSupervisorTrap() {
                 _thread::dispatch();
                 break;
             }
+            case THREAD_ADD_CHILD: {
+                uint64 child = r_user_reg(A1);
+                if ((thread_t*)parent == nullptr || (thread_t*)child == nullptr) {
+                    w_user_reg(A0, -1);
+                } else {
+                    _thread::add_child(*(thread_t*)parent, *(thread_t*)child);
+                    w_user_reg(A0, 0);
+                }
+            }
+            case THREAD_JOIN_ALL: {
+                _thread::join_all_children();
+            }
             case SEM_OPEN: {
                 uint64 handle = r_user_reg(A1);
                 uint64 init = r_user_reg(A2);

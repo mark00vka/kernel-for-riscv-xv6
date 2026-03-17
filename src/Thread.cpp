@@ -2,6 +2,7 @@
 #include "../h/Scheduler.h"
 #include "../h/MemoryAllocator.h"
 #include "../h/riscv.h"
+#include "../h/syscall_cpp.h"
 
 thread_t _thread::running = nullptr;
 time_t _thread::time = 0;
@@ -15,7 +16,8 @@ _thread::_thread(thread_body_t start_routine, void* arg, void* stack_space)
     Scheduler::getInstance().putReady(this);
 }
 
-_thread::_thread() {}
+_thread::_thread() : parent(nullptr), childCount(0), childrenSem(nullptr) {
+}
 
 _thread::~_thread() {
     if (stack) {
@@ -46,7 +48,27 @@ void _thread::dispatch() {
     thread_t old = running;
     if (!old->finished && !old->waiting) {
         Scheduler::getInstance().putReady(old);
+    } else if (old->finished) {
+        if (old->parent) {
+            old->parent->childCount--;
+            if (old->parent->childCount == 0) {
+                old->parent->childrenSem->signal();
+            }
+        }
     }
     running = Scheduler::getInstance().getReady();
     contextSwitch(&old->context, &running->context);
+}
+
+void _thread::add_child(thread_t parent, thread_t child) {
+    child->parent = parent;
+    parent->childCount++;
+    if (parent->childrenSem == nullptr) {
+        parent->childrenSem = new Semaphore();
+    }
+}
+
+void _thread::join_all_children() {
+    if (running->childCount <= 0) return;
+    running->childrenSem->wait();
 }

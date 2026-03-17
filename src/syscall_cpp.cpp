@@ -46,6 +46,13 @@ int Thread::sleep(time_t period) {
     return time_sleep(period);
 }
 
+void Thread::addChild(Thread *child) {
+    thread_add_child(&child->myHandle);
+}
+
+void Thread::joinAll() {
+    thread_join_all();
+}
 
 Semaphore::Semaphore(unsigned init) {
     sem_open(&myHandle, init);

@@ -19,6 +19,8 @@ protected:
     Thread ();
     virtual void run () {}
 
+    void addChild(Thread* child);
+    void joinAll();
 private:
     thread_t myHandle;
     thread_body_t body;

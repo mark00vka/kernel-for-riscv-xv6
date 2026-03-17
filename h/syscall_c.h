@@ -12,6 +12,8 @@ enum syscall_codes {
     THREAD_CREATE = 0x11,
     THREAD_EXIT = 0x12,
     THREAD_DISPATCH = 0x13,
+    THREAD_ADD_CHILD = 0x14,
+    THREAD_JOIN_ALL = 0x15,
 
     SEM_OPEN = 0x21,
     SEM_CLOSE = 0x22,
@@ -36,6 +38,8 @@ typedef void (*thread_body_t)(void*);
 int thread_create(thread_t* handle, thread_body_t start_routine, void* arg);
 int thread_exit();
 void thread_dispatch();
+void thread_add_child(thread_t *child);
+void thread_join_all();
 
 class _semaphore;
 typedef _semaphore* sem_t;

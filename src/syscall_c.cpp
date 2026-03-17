@@ -67,6 +67,17 @@ void thread_dispatch() {
     __asm__ volatile("ecall");
 }
 
+void thread_add_child(thread_t* child) {
+    __asm__ volatile("mv a1, %0" : : "r"(child));
+    __asm__ volatile("mv a0, %0" : : "r"(THREAD_ADD_CHILD));
+    __asm__ volatile("ecall");
+}
+
+void thread_join_all() {
+    __asm__ volatile("mv a0, %0" : : "r"(THREAD_ADD_CHILD));
+    __asm__ volatile("ecall");
+}
+
 int sem_open(sem_t* handle, unsigned init) {
     __asm__ volatile("mv a2, %0" : : "r"(init));
     __asm__ volatile("mv a1, %0" : : "r"(handle));

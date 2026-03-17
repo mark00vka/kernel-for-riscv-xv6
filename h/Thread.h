@@ -1,10 +1,10 @@
 #ifndef _THREAD_H
 #define _THREAD_H
 
-#include "../lib/hw.h"
 #include "../h/syscall_c.h"
 
 class Scheduler;
+class Semaphore;
 
 class _thread {
 public:
@@ -24,10 +24,16 @@ public:
     static int exit();
     static void dispatch();
 
+    static void add_child(thread_t parent, thread_t child);
+    static void join_all_children();
 private:
     thread_body_t start_routine = nullptr;
     void* arg = nullptr;
     void* stack = nullptr;
+
+    thread_t parent;
+    int childCount;
+    Semaphore* childrenSem;
 
     struct Context {
         uint64 sp;
