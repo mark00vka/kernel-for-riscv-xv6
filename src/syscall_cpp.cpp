@@ -46,6 +46,13 @@ int Thread::sleep(time_t period) {
     return time_sleep(period);
 }
 
+void Thread::sync() {
+    thread_sync(myHandle);
+}
+
+void Thread::pair(Thread *t1, Thread *t2) {
+    thread_pair(t1->myHandle, t2->myHandle);
+}
 
 Semaphore::Semaphore(unsigned init) {
     sem_open(&myHandle, init);

@@ -67,6 +67,19 @@ void thread_dispatch() {
     __asm__ volatile("ecall");
 }
 
+void thread_pair(thread_t t1, thread_t t2) {
+    __asm__ volatile("mv a2, %0" : : "r"(t1));
+    __asm__ volatile("mv a1, %0" : : "r"(t2));
+    __asm__ volatile("mv a0, %0" : : "r"(THREAD_PAIR));
+    __asm__ volatile("ecall");
+}
+
+void thread_sync(thread_t handle) {
+    __asm__ volatile("mv a1, %0" : : "r"(handle));
+    __asm__ volatile("mv a0, %0" : : "r"(THREAD_SYNC));
+    __asm__ volatile("ecall");
+}
+
 int sem_open(sem_t* handle, unsigned init) {
     __asm__ volatile("mv a2, %0" : : "r"(init));
     __asm__ volatile("mv a1, %0" : : "r"(handle));

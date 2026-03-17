@@ -12,8 +12,11 @@ public:
     virtual ~Thread ();
 
     int start ();
+    void sync ();
+
     static void dispatch ();
     static int sleep (time_t);
+    static void pair(Thread* t1, Thread* t2);
 
 protected:
     Thread ();
@@ -23,6 +26,7 @@ private:
     thread_t myHandle;
     thread_body_t body;
     void* arg;
+    Thread* twin;
 
     static void runWrapper(void* arg);
 };

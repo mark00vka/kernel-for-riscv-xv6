@@ -20,14 +20,17 @@ public:
     bool interrupted = false;
 
     static thread_t createMain();
+    void sync();
 
     static int exit();
     static void dispatch();
-
+    static void pair(_thread* t1, _thread* t2);
 private:
     thread_body_t start_routine = nullptr;
     void* arg = nullptr;
     void* stack = nullptr;
+    _thread *twin;
+    int synced;
 
     struct Context {
         uint64 sp;

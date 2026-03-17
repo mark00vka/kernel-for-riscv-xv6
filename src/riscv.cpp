@@ -5,6 +5,7 @@
 #include "../h/Scheduler.h"
 #include "../h/Semaphore.h"
 #include "../h/Console.h"
+#include "../test/printing.hpp"
 
 void Riscv::popSppSpie() {
     __asm__ volatile("csrw sepc, ra");
@@ -67,6 +68,27 @@ void Riscv::handleSupervisorTrap() {
             }
             case THREAD_DISPATCH: {
                 _thread::dispatch();
+                break;
+            }
+            case THREAD_PAIR: {
+                uint64 t1 = r_user_reg(A1);
+                uint64 t2 = r_user_reg(A2);
+                if ((thread_t)t1 == nullptr || (thread_t)t2 == nullptr) {
+                    w_user_reg(A0, -1);
+                } else {
+                    _thread::pair((thread_t)t1, (thread_t)t2);
+                    w_user_reg(A0, 0);
+                }
+                break;
+            }
+            case THREAD_SYNC: {
+                uint64 handle = r_user_reg(A1);
+                if ((thread_t)handle == nullptr) {
+                    w_user_reg(A0, -1);
+                } else {
+                    ((thread_t)handle)->sync();
+                    w_user_reg(A0, 0);
+                }
                 break;
             }
             case SEM_OPEN: {
