@@ -67,6 +67,16 @@ void thread_dispatch() {
     __asm__ volatile("ecall");
 }
 
+int thread_getid(thread_t handle) {
+    __asm__ volatile("mv a1, %0" : : "r"(handle));
+    __asm__ volatile("mv a0, %0" : : "r"(THREAD_GETID));
+    __asm__ volatile("ecall");
+
+    uint64 ret;
+    __asm__ volatile("mv %0, a0" : "=r"(ret));
+    return (int)ret;
+}
+
 int sem_open(sem_t* handle, unsigned init) {
     __asm__ volatile("mv a2, %0" : : "r"(init));
     __asm__ volatile("mv a1, %0" : : "r"(handle));

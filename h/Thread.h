@@ -21,6 +21,8 @@ public:
 
     static thread_t createMain();
 
+    int getId();
+
     static int exit();
     static void dispatch();
 
@@ -28,6 +30,9 @@ private:
     thread_body_t start_routine = nullptr;
     void* arg = nullptr;
     void* stack = nullptr;
+
+    int id = -1;
+    static int autoId;
 
     struct Context {
         uint64 sp;

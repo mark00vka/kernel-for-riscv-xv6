@@ -69,6 +69,17 @@ void Riscv::handleSupervisorTrap() {
                 _thread::dispatch();
                 break;
             }
+            case THREAD_GETID: {
+                uint64 handle = r_user_reg(A1);
+
+                if ((thread_t)handle == nullptr) {
+                    w_user_reg(A0, -1);
+                } else {
+                    int ret = ((thread_t)handle)->getId();
+                    w_user_reg(A0, ret);
+                }
+                break;
+            }
             case SEM_OPEN: {
                 uint64 handle = r_user_reg(A1);
                 uint64 init = r_user_reg(A2);

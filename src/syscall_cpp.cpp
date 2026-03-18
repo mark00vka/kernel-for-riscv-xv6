@@ -17,6 +17,9 @@ void operator delete[] (void* ptr){
     mem_free(ptr);
 }
 
+int Thread::maxThreads = 5;
+Semaphore *Thread::maxThreadsSem = new Semaphore(5);
+
 Thread::Thread(thread_body_t body, void *arg) {
     this->body = body;
     this->arg = arg;
@@ -31,7 +34,9 @@ Thread::~Thread() {}
 
 void Thread::runWrapper(void* arg) {
     Thread* t = (Thread*) arg;
+    maxThreadsSem->wait();
     t->run();
+    maxThreadsSem->signal();
 }
 
 int Thread::start() {
@@ -46,6 +51,14 @@ int Thread::sleep(time_t period) {
     return time_sleep(period);
 }
 
+int Thread::getThreadId() {
+    return thread_getid(this->myHandle);
+}
+
+void Thread::SetMaximumThreads(int num_of_threads) {
+    maxThreads = num_of_threads;
+    maxThreadsSem = new Semaphore(num_of_threads);
+}
 
 Semaphore::Semaphore(unsigned init) {
     sem_open(&myHandle, init);

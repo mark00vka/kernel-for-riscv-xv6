@@ -5,6 +5,7 @@
 
 thread_t _thread::running = nullptr;
 time_t _thread::time = 0;
+int _thread::autoId = 0;
 
 _thread::_thread(thread_body_t start_routine, void* arg, void* stack_space)
     : start_routine(start_routine), arg(arg), stack(stack_space)
@@ -12,6 +13,8 @@ _thread::_thread(thread_body_t start_routine, void* arg, void* stack_space)
     // stack grows downward
     context.sp = (uint64)stack_space + DEFAULT_STACK_SIZE;
     context.ra = (uint64)wrapper;
+    id = ++autoId;
+
     Scheduler::getInstance().putReady(this);
 }
 
@@ -50,3 +53,10 @@ void _thread::dispatch() {
     running = Scheduler::getInstance().getReady();
     contextSwitch(&old->context, &running->context);
 }
+
+int _thread::getId() {
+    Scheduler::getInstance().putReady(this);
+    dispatch();
+    return id;
+}
+
