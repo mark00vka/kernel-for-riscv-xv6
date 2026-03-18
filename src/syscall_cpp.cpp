@@ -1,5 +1,7 @@
 #include "../h/syscall_cpp.h"
 
+#include "../test/printing.hpp"
+
 
 void* operator new (size_t size) {
     return mem_alloc(size);
@@ -17,26 +19,30 @@ void operator delete[] (void* ptr){
     mem_free(ptr);
 }
 
-int Thread::maxThreads = 5;
-Semaphore *Thread::maxThreadsSem = new Semaphore(5);
+int Thread::maxThreads = 5, Thread::maxTime = 10, Thread::intervalTime = 10;
+IntervalThread* Thread::intervalThread = nullptr;
 
 Thread::Thread(thread_body_t body, void *arg) {
     this->body = body;
     this->arg = arg;
+    this->startSemaphore = new Semaphore(0);
 }
 
 Thread::Thread() {
     this->body = runWrapper;
     this->arg = this;
+    this->startSemaphore = new Semaphore(0);
 }
 
 Thread::~Thread() {}
 
 void Thread::runWrapper(void* arg) {
     Thread* t = (Thread*) arg;
-    maxThreadsSem->wait();
+    if (maxThreads-- < 0) {
+        intervalThread->addThread(t);
+        t->startSemaphore->wait();
+    }
     t->run();
-    maxThreadsSem->signal();
 }
 
 int Thread::start() {
@@ -55,9 +61,12 @@ int Thread::getThreadId() {
     return thread_getid(this->myHandle);
 }
 
-void Thread::SetMaximumThreads(int num_of_threads) {
+void Thread::SetMaximumThreads(int num_of_threads, int max_time, int interval_time) {
     maxThreads = num_of_threads;
-    maxThreadsSem = new Semaphore(num_of_threads);
+    maxTime = max_time;
+    intervalTime = interval_time;
+    intervalThread = new IntervalThread(interval_time);
+    intervalThread->start();
 }
 
 Semaphore::Semaphore(unsigned init) {
@@ -90,6 +99,15 @@ void PeriodicThread::run() {
     while(running) {
         periodicActivation();
         sleep(period);
+    }
+}
+
+IntervalThread::~IntervalThread() {
+    terminate();
+    while (head) {
+        WaitingThread* temp = head;
+        head = head->next;
+        delete temp;
     }
 }
 
